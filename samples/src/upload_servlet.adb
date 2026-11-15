@@ -1,6 +1,6 @@
 -----------------------------------------------------------------------
 --  upload_servlet -- Servlet example to upload files on the server
---  Copyright (C) 2012, 2015, 2018, 2022 Stephane Carrez
+--  Copyright (C) 2012, 2015, 2018, 2022, 2026 Stephane Carrez
 --  Written by Stephane Carrez (Stephane.Carrez@gmail.com)
 --  SPDX-License-Identifier: Apache-2.0
 -----------------------------------------------------------------------
@@ -20,6 +20,7 @@ package body Upload_Servlet is
                     Message  : in String) is
       Output : Streams.Print_Stream := Response.Get_Output_Stream;
    begin
+      Response.Set_Content_Type ("text/html");
       Output.Write ("<html><head><title>Upload servlet example</title></head>"
                     & "<style></style>"
                     & "<body>"
