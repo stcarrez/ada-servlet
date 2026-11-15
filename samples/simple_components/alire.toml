@@ -1,0 +1,21 @@
+description = "Simple Component Servlet example"
+tags = ["web", "servlet", "http", "json"]
+name = "simple_components_samples"
+version = "1.8.0"
+licenses = "Apache-2.0"
+authors = ["Stephane.Carrez@gmail.com"]
+maintainers = ["Stephane.Carrez@gmail.com"]
+maintainers-logins = ["stcarrez"]
+project-files = ["simple_components_samples.gpr"]
+website = "https://gitlab.com/stcarrez/ada-servlet"
+
+[[depends-on]]
+servletada = "^1.8.0"
+servletada_simple_components = "^1.8.0"
+
+[configuration]
+disabled = true
+
+[[pins]]
+servletada = { path = '../..' }
+servletada_simple_components = { path = '../../simple_components' }
