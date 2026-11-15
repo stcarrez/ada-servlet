@@ -18,16 +18,11 @@ the [OpenAPI Ada library](https://github.com/stcarrez/swagger-ada)
 and [Ada Web Application](https://gitlab.com/stcarrez/ada-awa)
 to provide server web requests.
 
+## Version 1.9.0   - Under development
+  - Feature #18: Support for Simple Components
+
 ## Version 1.8.2   - Jun 2026
   - Fix #17: Check session cookie in reverse order to take into account the most recent one
-
-## Version 1.8.1   - Nov 2025
-  - Fixes in Alire crates
-
-## Version 1.8.0   - Jul 2025
-  - Fix #15: wrong client_secret initialization in OAuth servlet: copy paste error
-  - Feature #16: Better control of response types in REST servlet from the operation
-  - Allow to build and install without Alire
 
 [List all versions](https://gitlab.com/stcarrez/ada-servlet/blob/master/NEWS.md)
 
@@ -44,12 +39,14 @@ For the web server, you have the choice between:
 
 * [AWS](https://github.com/AdaCore/aws)
 * [EWS](https://github.com/simonjwright/ews)
+* [Simple Components](https://github.com/dmitry-kazakov/components)
 
 Choose one of the following crates:
 
 ```
 alr with servletada_aws
 alr with servletada_ews
+alr with servletada_simple_components
 ```
 
 ## Using without Alire
@@ -59,7 +56,8 @@ on a specific place, run a `setup` command to configure the build as well as ins
 directory.
 
 The `HAVE_ALIRE` configuration allows you to disable the build with [Alire](https://alire.ada.dev/),
-the `HAVE_AWS` controls the support for AWS and the `HAVE_EWS` controls the support for EWS.
+the `HAVE_AWS` controls the support for AWS, the `HAVE_EWS` controls the support for EWS,
+and the `HAVE_SIMPLE_COMPONENTS` controls the support for Simple Components.
 
 ```
 make setup BUILD=debug PREFIX=/build/install HAVE_ALIRE=no HAVE_EWS=no HAVE_AWS=yes

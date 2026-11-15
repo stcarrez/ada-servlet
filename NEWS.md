@@ -1,3 +1,6 @@
+Version 1.9.0   - Under development
+  - Feature #18: Support for Simple Components
+
 Version 1.8.2   - Jun 2026
   - Fix #17: Check session cookie in reverse order to take into account the most recent one
 
