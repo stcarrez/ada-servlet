@@ -10,6 +10,7 @@ MAKE_ARGS += -XSERVLET_BUILD=$(BUILD)
 
 HAVE_AWS?=yes
 HAVE_EWS?=yes
+HAVE_SIMPLE_COMPONENTS?=yes
 
 STATIC_MAKE_ARGS = $(MAKE_ARGS) -XSERVLET_LIBRARY_TYPE=static
 SHARED_MAKE_ARGS = $(MAKE_ARGS) -XSERVLET_LIBRARY_TYPE=relocatable
@@ -39,6 +40,10 @@ ifeq ($(HAVE_EWS),yes)
 DEFAULT_ADA_PROJECT_PATH:=$(DEFAULT_ADA_PROJECT_PATH):$(SRC_ROOT)/ews
 endif
 
+ifeq ($(HAVE_SIMPLE_COMPONENTS),yes)
+DEFAULT_ADA_PROJECT_PATH:=$(DEFAULT_ADA_PROJECT_PATH):$(SRC_ROOT)/simple_components
+endif
+
 DEFAULT_ADA_PROJECT_PATH:=$(DEFAULT_ADA_PROJECT_PATH):$(SRC_ROOT)/unit:$(ADA_PROJECT_PATH)
 
 # Build executables for all mains defined by the project.
@@ -61,6 +66,9 @@ endif
 ifeq ($(HAVE_EWS),yes)
 	cd samples/ews && $(BUILD_COMMAND) $(GPRFLAGS) $(MAKE_ARGS)
 endif
+ifeq ($(HAVE_SIMPLE_COMPONENTS),yes)
+	cd samples/simple_components && $(BUILD_COMMAND) $(GPRFLAGS) $(MAKE_ARGS)
+endif
 
 $(eval $(call ada_library,servletada,.))
 $(eval $(call ada_library,servletada_unit,unit))
@@ -71,6 +79,10 @@ endif
 
 ifeq ($(HAVE_EWS),yes)
 $(eval $(call ada_library,servletada_ews,ews))
+endif
+
+ifeq ($(HAVE_SIMPLE_COMPONENTS),yes)
+$(eval $(call ada_library,servletada_simple_components,simple_components))
 endif
 
 # $(eval $(call ada_library,servletada_all))
@@ -86,8 +98,13 @@ ifeq ($(HAVE_EWS),yes)
 $(eval $(call alire_publish,ews,se/servletada_ews,servletada_ews-$(VERSION).toml))
 endif
 
+ifeq ($(HAVE_SIMPLE_COMPONENTS),yes)
+$(eval $(call alire_publish,simple_components,se/servletada_simple_components,servletada_simple_components-$(VERSION).toml))
+endif
+
 setup::
 	echo "HAVE_AWS=$(HAVE_AWS)" >> Makefile.conf
 	echo "HAVE_EWS=$(HAVE_EWS)" >> Makefile.conf
+	echo "HAVE_SIMPLE_COMPONENTS=$(HAVE_SIMPLE_COMPONENTS)" >> Makefile.conf
 
 .PHONY: samples
