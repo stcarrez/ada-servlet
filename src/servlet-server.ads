@@ -1,6 +1,6 @@
 -----------------------------------------------------------------------
 --  servlet-server -- Servlet Server
---  Copyright (C) 2009, 2010, 2011, 2012, 2015, 2016, 2020 Stephane Carrez
+--  Copyright (C) 2009, 2010, 2011, 2012, 2015, 2016, 2020, 2026 Stephane Carrez
 --  Written by Stephane Carrez (Stephane.Carrez@gmail.com)
 --  SPDX-License-Identifier: Apache-2.0
 -----------------------------------------------------------------------
@@ -26,7 +26,7 @@ package Servlet.Server is
       Upload_Directory      : Ada.Strings.Unbounded.Unbounded_String;
    end record;
 
-   type Container is tagged limited private;
+   type Container is limited new Ada.Finalization.Limited_Controlled with private;
 
    --  Register the application to serve requests
    procedure Register_Application (Server  : in out Container;
@@ -71,6 +71,10 @@ package Servlet.Server is
                         procedure (URI     : in String;
                                    Context : in Core.Servlet_Registry_Access));
 
+   --  Release the storage.
+   overriding
+   procedure Finalize (Server : in out Container);
+
 private
 
    --  Binding to record the Servlet applications and bind them to URI prefixes.
@@ -85,7 +89,7 @@ private
    type Binding_Array is array (Natural range <>) of Binding_Access;
    type Binding_Array_Access is access all Binding_Array;
 
-   type Container is new Ada.Finalization.Limited_Controlled with record
+   type Container is limited new Ada.Finalization.Limited_Controlled with record
       Nb_Bindings  : Natural := 0;
       Applications : Binding_Array_Access := null;
       Default      : Core.Servlet_Registry;
@@ -101,9 +105,5 @@ private
    --  Set the current registry.  This is called by `Service` once the
    --  registry is identified from the URI.
    procedure Set_Context (Context : in Request_Context);
-
-   --  Release the storage.
-   overriding
-   procedure Finalize (Server : in out Container);
 
 end Servlet.Server;
