@@ -1,0 +1,24 @@
+with "servletada_config";
+with "servletada";
+with "components-connections_server-http_server";
+
+project ServletAda_Simple_Components is
+
+   Version := "1.8.0";
+   Library_Type : ServletAda_Config.Library_Type_Type := external ("SERVLET_LIBRARY_TYPE", "static");
+
+   for Source_Dirs use project'Source_Dirs & ("src");
+
+   for Library_Name use "servletada_simple_components";
+   for Library_Kind use Library_Type;
+   for Library_Version use "lib" & Project'Library_Name & ".so." & Version;
+
+   for Library_Dir use "../lib/servletada_simple_components/" & Project'Library_Kind;
+   for Object_Dir use "../obj/servletada_simple_components/" & Project'Library_Kind;
+
+   package Binder   renames ServletAda.Binder;
+   package Builder  renames ServletAda.Builder;
+   package Compiler renames ServletAda.Compiler;
+   package Ide      renames ServletAda.Ide;
+
+end ServletAda_Simple_Components;
