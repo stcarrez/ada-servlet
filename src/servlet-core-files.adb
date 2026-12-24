@@ -185,6 +185,14 @@ package body Servlet.Core.Files is
          return;
       end if;
 
+      --  Resolve symbolic links and verify that the canonical path stays under
+      --  the view directory before using it.
+      if not Util.Files.Is_Safe_Real_Path (Server.Dir.all, Path) then
+         Log.Debug ("Servlet file escapes the view directory {0}", Path);
+         Response.Send_Error (Responses.SC_NOT_FOUND);
+         return;
+      end if;
+
       File_Servlet'Class (Server).Set_Content_Type (Path, Response);
       declare
          Output : Streams.Print_Stream := Response.Get_Output_Stream;

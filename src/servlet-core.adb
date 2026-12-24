@@ -599,11 +599,18 @@ package body Servlet.Core is
    function Get_Resource (Context : in Servlet_Registry;
                           Path    : in String) return String is
       Paths  : constant String := Context.Get_Init_Parameter ("view.dir");
+      Result : constant String := Util.Files.Find_Safe_File_Path (Name => Path,
+                                                                  Paths => Paths);
    begin
       --  Compose the file path and make sure it stays under the view directory
-      --  to avoid path traversal attacks (such as /../../etc/passwd).
-      return Util.Files.Find_Safe_File_Path (Name => Path, Paths => Paths);
+      --  to avoid path traversal attacks (such as /../../etc/passwd), including
+      --  through symbolic links.
+      if Result'Length > 0 and then not Util.Files.Is_Safe_Real_Path (Paths, Result) then
+         return "";
+      end if;
+      return Result;
    end Get_Resource;
+
 
    --  ------------------------------
    --  Registers the given servlet instance with this ServletContext under
