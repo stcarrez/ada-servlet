@@ -36,6 +36,8 @@ package body Servlet.Server.Tests is
                        Test_Get_File'Access);
       Caller.Add_Test (Suite, "Test Servlet.Server.Service (GET 404)",
                        Test_Get_404'Access);
+      Caller.Add_Test (Suite, "Test Servlet.Server.Service (GET path traversal)",
+                       Test_Get_File_Traversal'Access);
       Caller.Add_Test (Suite, "Test Servlet.Server.Service (POST)",
                        Test_Post_File_Error'Access);
       Caller.Add_Test (Suite, "Test Servlet.Server.Service (POST)",
@@ -134,6 +136,32 @@ package body Servlet.Server.Tests is
       Assert_Matches (T, ".*servlet.error.status_code.*404.*", Reply, "Invalid 404 page returned",
                       Status => Servlet.Responses.SC_NOT_FOUND);
    end Test_Get_404;
+
+   --  ------------------------------
+   --  Test that GET requests using '..' path segments that escape the view
+   --  directory are rejected (404) by the File_Servlet, while '..' segments
+   --  that stay inside the view directory are still served.
+   --  ------------------------------
+   procedure Test_Get_File_Traversal (T : in out Test) is
+      Request : Servlet.Requests.Mockup.Request;
+      Reply   : Servlet.Responses.Mockup.Response;
+   begin
+      --  /../../tst.txt escapes the view.dir directory and targets an existing
+      --  file, it must be rejected.
+      Do_Get (Request, Reply, "/../../tst.txt");
+      Assert_Equals (T, Servlet.Responses.SC_NOT_FOUND, Reply.Get_Status,
+                    "Path traversal escaping view.dir must be rejected");
+
+      Do_Get (Request, Reply, "/..\\..\\tst.txt");
+      Assert_Equals (T, Servlet.Responses.SC_NOT_FOUND, Reply.Get_Status,
+                    "Path traversal with backslash must be rejected");
+
+      --  A '..' segment that stays inside the view directory is allowed.
+      Do_Get (Request, Reply, "/tests/../tests/file.txt");
+      Assert_Equals (T, Servlet.Responses.SC_OK, Reply.Get_Status,
+                    "Path staying inside view.dir must be served");
+      Assert_Contains (T, "A plain text file.", Reply, "Wrong content");
+   end Test_Get_File_Traversal;
 
    --  ------------------------------
    --  Test a GET request on a static file served by the File_Servlet.

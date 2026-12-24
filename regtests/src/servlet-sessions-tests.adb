@@ -5,6 +5,7 @@
 --  SPDX-License-Identifier: Apache-2.0
 -----------------------------------------------------------------------
 
+with Ada.Strings.Unbounded;
 with Util.Test_Caller;
 with Servlet.Sessions.Factory;
 with Util.Measures;
@@ -21,6 +22,7 @@ package body Servlet.Sessions.Tests is
 
       S : Servlet.Sessions.Session;
       St : Util.Measures.Stamp;
+      Prev_Id : Ada.Strings.Unbounded.Unbounded_String;
    begin
       for I in 1 .. 10 loop
          F.Create_Session (S);
@@ -32,6 +34,9 @@ package body Servlet.Sessions.Tests is
 
          T.Assert (S.Is_Valid, "Session should be valid");
          T.Assert (S.Get_Id'Length = 32, "Session id has an invalid length");
+         T.Assert (S.Get_Id /= Ada.Strings.Unbounded.To_String (Prev_Id),
+                   "Session id must be random and unique");
+         Prev_Id := Ada.Strings.Unbounded.To_Unbounded_String (S.Get_Id);
          --  Ada.Text_IO.Put_Line ("ID=" & S.Get_Id);
 
          declare
