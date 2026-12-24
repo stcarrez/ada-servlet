@@ -7,8 +7,24 @@
 
 with Util.Strings;
 with Util.Dates.RFC7231;
+with Util.Http.Headers;
 
 package body Servlet.Responses is
+
+   --  ------------------------------
+   --  Verify that the response header Name and Value do not contain CR or LF
+   --  characters before they are used.  Raises Invalid_Header otherwise.
+   --  ------------------------------
+   procedure Check_Header (Name  : in String;
+                           Value : in String) is
+   begin
+      if not Util.Http.Headers.Is_Valid_Header_Name (Name) then
+         raise Invalid_Header with "invalid header name";
+      end if;
+      if not Util.Http.Headers.Is_Valid_Header_Value (Value) then
+         raise Invalid_Header with "invalid header value";
+      end if;
+   end Check_Header;
 
    --  Returns the name of the character encoding (MIME charset) used for the body
    --  sent in this response. The character encoding may have been specified explicitly

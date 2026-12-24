@@ -62,6 +62,17 @@ package Servlet.Responses is
    SC_GATEWAY_TIMEOUT : constant Natural := 504;
    SC_HTTP_VERSION_NOT_SUPPORTED : constant Natural := 505;
 
+   --  Exception raised when a response header name or value is not valid, that is
+   --  when it contains a CR or LF character.  Such characters would allow HTTP
+   --  response splitting (header injection).
+   Invalid_Header : exception;
+
+   --  Verify that the response header <b>Name</b> and <b>Value</b> do not contain
+   --  CR or LF characters before they are used.  Raises <b>Invalid_Header</b>
+   --  when the header name or value is not valid.
+   procedure Check_Header (Name  : in String;
+                           Value : in String);
+
    type Response is abstract tagged limited private;
    type Response_Access is access all Response'Class;
 

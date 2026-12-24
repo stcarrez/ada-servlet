@@ -52,6 +52,7 @@ package body Servlet.Responses.Mockup is
                          Name  : in String;
                          Value : in String) is
    begin
+      Check_Header (Name, Value);
       Resp.Headers.Include (Name, Value);
    end Set_Header;
 
@@ -64,6 +65,7 @@ package body Servlet.Responses.Mockup is
                          Name  : in String;
                          Value : in String) is
    begin
+      Check_Header (Name, Value);
       if Resp.Headers.Contains (Name) then
          Resp.Headers.Include (Name, Resp.Headers.Element (Name) & ASCII.LF
                                & Value);
