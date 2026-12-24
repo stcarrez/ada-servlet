@@ -1,6 +1,7 @@
 #!/bin/sh
 NAME=servlet.cov
-alr exec -- lcov --quiet --base-directory . --directory . \
+## alr exec --
+lcov --quiet --base-directory . --directory . \
    --no-external  --ignore-errors gcov,unused \
    --exclude '*/<unknown>' \
    --exclude '*/b__*.adb' \

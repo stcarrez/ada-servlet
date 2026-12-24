@@ -1,5 +1,12 @@
 Version 1.9.0   - Under development
   - Feature #18: Support for Simple Components
+  - Fix path traversal in the file servlet (Servlet.Core.Files) and Servlet.Core.Get_Resource:
+    request paths are now checked to stay under the view directory by using the safe path
+    operations of the Ada Utility Library (Util.Files.Is_Safe_Path, Util.Files.Compose_Safe_Path
+    and Util.Files.Find_Safe_File_Path).
+  - Use the cryptographically secure random generator (Util.Encoders.Random:
+    Synchronized_Generator + Secure + Xorshiftr) to generate the session identifiers
+    instead of a pseudo-random generator seeded with the clock.
 
 Version 1.8.2   - Jun 2026
   - Fix #17: Check session cookie in reverse order to take into account the most recent one
