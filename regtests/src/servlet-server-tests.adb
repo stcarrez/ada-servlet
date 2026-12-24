@@ -4,8 +4,11 @@
 --  Written by Stephane Carrez (Stephane.Carrez@gmail.com)
 --  SPDX-License-Identifier: Apache-2.0
 -----------------------------------------------------------------------
+with System;
+with Ada.Directories;
 with Util.Test_Caller;
 with Util.Files;
+with Util.Systems.Constants;
 with Servlet.Tests;
 with Servlet.Core.Files;
 with Servlet.Core.Measures;
@@ -20,6 +23,11 @@ package body Servlet.Server.Tests is
    use Util.Tests;
 
    package Caller is new Util.Test_Caller (Test, "Server");
+
+   function Sys_Symlink (Target : in System.Address; Link : in System.Address) return Integer
+     with Import => True, Convention => C,
+          Link_Name => Util.Systems.Constants.SYMBOL_PREFIX & "symlink";
+   pragma Weak_External (Sys_Symlink);
 
    Except_Servlet : aliased Servlet.Core.Tests.Test_Servlet3;
    Upload         : aliased Servlet.Core.Tests.Test_Servlet2;
@@ -38,6 +46,8 @@ package body Servlet.Server.Tests is
                        Test_Get_404'Access);
       Caller.Add_Test (Suite, "Test Servlet.Server.Service (GET path traversal)",
                        Test_Get_File_Traversal'Access);
+      Caller.Add_Test (Suite, "Test Servlet.Responses.Set_Header (injection)",
+                       Test_Header_Injection'Access);
       Caller.Add_Test (Suite, "Test Servlet.Server.Service (POST)",
                        Test_Post_File_Error'Access);
       Caller.Add_Test (Suite, "Test Servlet.Server.Service (POST)",
@@ -138,6 +148,48 @@ package body Servlet.Server.Tests is
    end Test_Get_404;
 
    --  ------------------------------
+   --  Test that response header names and values containing CR or LF are
+   --  rejected before being used (HTTP response splitting / header injection).
+   --  ------------------------------
+   procedure Test_Header_Injection (T : in out Test) is
+      Reply : Servlet.Responses.Mockup.Response;
+   begin
+      Reply.Set_Header ("X-Test", "ok");
+      Assert_Equals (T, "ok", Reply.Get_Header ("X-Test"), "Invalid header value");
+
+      declare
+         Raised : Boolean := False;
+      begin
+         Reply.Set_Header ("X-Test", "abc" & ASCII.CR & ASCII.LF & "X-Evil: 1");
+      exception
+         when Servlet.Responses.Invalid_Header =>
+            Raised := True;
+      end;
+      T.Assert (Raised, "Set_Header must reject CR/LF in the header value");
+
+      Raised := False;
+      begin
+         Reply.Add_Header ("X-Test" & ASCII.LF, "abc");
+      exception
+         when Servlet.Responses.Invalid_Header =>
+            Raised := True;
+      end;
+      T.Assert (Raised, "Add_Header must reject CR/LF in the header name");
+
+      Raised := False;
+      begin
+         Reply.Add_Header ("X-Test", "abc" & ASCII.CR);
+      exception
+         when Servlet.Responses.Invalid_Header =>
+            Raised := True;
+      end;
+      T.Assert (Raised, "Add_Header must reject CR/LF in the header value");
+
+      --  The valid header set before must be unchanged.
+      Assert_Equals (T, "ok", Reply.Get_Header ("X-Test"), "Header must be unchanged");
+   end Test_Header_Injection;
+
+   --  ------------------------------
    --  Test that GET requests using '..' path segments that escape the view
    --  directory are rejected (404) by the File_Servlet, while '..' segments
    --  that stay inside the view directory are still served.
@@ -161,6 +213,40 @@ package body Servlet.Server.Tests is
       Assert_Equals (T, Servlet.Responses.SC_OK, Reply.Get_Status,
                     "Path staying inside view.dir must be served");
       Assert_Contains (T, "A plain text file.", Reply, "Wrong content");
+
+      --  A symbolic link inside the view directory that points outside of it must
+      --  be rejected: the canonical path is verified before the file is used.
+      declare
+         use type System.Address;
+         Link   : constant String := "regtests/files/link-escape.txt" & ASCII.NUL;
+         Target : constant String := "../../tst.txt" & ASCII.NUL;
+      begin
+         if Sys_Symlink'Address /= System.Null_Address
+           and then Sys_Symlink (Target'Address, Link'Address) = 0
+         then
+            Do_Get (Request, Reply, "/link-escape.txt");
+            Assert_Equals (T, Servlet.Responses.SC_NOT_FOUND, Reply.Get_Status,
+                          "Symbolic link escaping view.dir must be rejected");
+            Ada.Directories.Delete_File ("regtests/files/link-escape.txt");
+         end if;
+      end;
+
+      --  A symbolic link that stays inside the view directory is allowed.
+      declare
+         use type System.Address;
+         Link   : constant String := "regtests/files/tests/link-inside.txt" & ASCII.NUL;
+         Target : constant String := "file.txt" & ASCII.NUL;
+      begin
+         if Sys_Symlink'Address /= System.Null_Address
+           and then Sys_Symlink (Target'Address, Link'Address) = 0
+         then
+            Do_Get (Request, Reply, "/tests/link-inside.txt");
+            Assert_Equals (T, Servlet.Responses.SC_OK, Reply.Get_Status,
+                          "Symbolic link staying inside view.dir must be served");
+            Assert_Contains (T, "A plain text file.", Reply, "Wrong content");
+            Ada.Directories.Delete_File ("regtests/files/tests/link-inside.txt");
+         end if;
+      end;
    end Test_Get_File_Traversal;
 
    --  ------------------------------
