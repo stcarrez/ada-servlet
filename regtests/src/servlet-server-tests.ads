@@ -47,4 +47,8 @@ package Servlet.Server.Tests is
    --  Test a Register_Application with an empty URI (catch all requests).
    procedure Test_Register_Application (T : in out Test);
 
+   --  Test that response header names and values containing CR or LF are
+   --  rejected before being used (HTTP response splitting / header injection).
+   procedure Test_Header_Injection (T : in out Test);
+
 end Servlet.Server.Tests;

@@ -152,13 +152,12 @@ package body Servlet.Server.Tests is
    --  rejected before being used (HTTP response splitting / header injection).
    --  ------------------------------
    procedure Test_Header_Injection (T : in out Test) is
-      Reply : Servlet.Responses.Mockup.Response;
+      Reply  : Servlet.Responses.Mockup.Response;
+      Raised : Boolean := False;
    begin
       Reply.Set_Header ("X-Test", "ok");
       Assert_Equals (T, "ok", Reply.Get_Header ("X-Test"), "Invalid header value");
 
-      declare
-         Raised : Boolean := False;
       begin
          Reply.Set_Header ("X-Test", "abc" & ASCII.CR & ASCII.LF & "X-Evil: 1");
       exception
