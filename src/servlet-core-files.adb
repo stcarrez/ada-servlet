@@ -170,10 +170,12 @@ package body Servlet.Core.Files is
                      Request  : in out Requests.Request'Class;
                      Response : in out Responses.Response'Class) is
 
-      use Util.Files;
-
       URI  : constant String := Request.Get_Servlet_Path;
-      Path : constant String := Find_File_Path (Name => URI, Paths => Server.Dir.all);
+
+      --  Compose the file path and make sure it stays under the view directory
+      --  to avoid path traversal attacks (such as /../../etc/passwd).
+      Path : constant String := Util.Files.Find_Safe_File_Path (Name => URI,
+                                                                    Paths => Server.Dir.all);
    begin
       if Path'Length = 0 or else not Ada.Directories.Exists (Path)
         or else Ada.Directories.Kind (Path) /= Ada.Directories.Ordinary_File

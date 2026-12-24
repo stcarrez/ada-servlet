@@ -7,6 +7,7 @@
 with System.Address_Image;
 with Ada.Unchecked_Deallocation;
 
+with Util.Files;
 with Servlet.Filters;
 with Servlet.Streams;
 with Servlet.Requests.Tools;
@@ -19,7 +20,6 @@ with GNAT.Traceback.Symbolic;
 
 with Util.Strings;
 with Util.Strings.Maps;
-with Util.Files;
 with Util.Log.Loggers;
 
 --  The <b>Servlet.Core</b> package implements a subset of the
@@ -599,13 +599,10 @@ package body Servlet.Core is
    function Get_Resource (Context : in Servlet_Registry;
                           Path    : in String) return String is
       Paths  : constant String := Context.Get_Init_Parameter ("view.dir");
-      Result : constant String := Util.Files.Find_File_Path (Name => Path, Paths => Paths);
    begin
-      if Result = Path then
-         return "";
-      else
-         return Result;
-      end if;
+      --  Compose the file path and make sure it stays under the view directory
+      --  to avoid path traversal attacks (such as /../../etc/passwd).
+      return Util.Files.Find_Safe_File_Path (Name => Path, Paths => Paths);
    end Get_Resource;
 
    --  ------------------------------
