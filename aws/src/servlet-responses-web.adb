@@ -124,6 +124,7 @@ package body Servlet.Responses.Web is
                          Name  : in String;
                          Value : in String) is
    begin
+      Check_Header (Name, Value);
       if AWS.Response.Header (Resp.Data, Name)'Length = 0 then
          AWS.Response.Set.Add_Header (D     => Resp.Data,
                                       Name  => Name,
@@ -140,6 +141,7 @@ package body Servlet.Responses.Web is
                          Name  : in String;
                          Value : in String) is
    begin
+      Check_Header (Name, Value);
       AWS.Response.Set.Add_Header (D     => Resp.Data,
                                    Name  => Name,
                                    Value => Value);
