@@ -183,33 +183,20 @@ package body Servlet.Sessions.Factory is
       end Clear;
 
       --  ------------------------------
-      --  Generate a random bitstream.
+      --  Generate a random bitstream with the secure random generator.
       --  ------------------------------
       procedure Generate_Id (Rand : out Ada.Streams.Stream_Element_Array) is
-         use Ada.Streams;
-         use Interfaces;
-
-         Size : constant Stream_Element_Offset := Rand'Length / 4;
       begin
-         --  Generate the random sequence.
-         for I in 0 .. Size - 1 loop
-            declare
-               Value : constant Unsigned_32 := Id_Random.Random (Random);
-            begin
-               Rand (4 * I)     := Stream_Element (Value and 16#0FF#);
-               Rand (4 * I + 1) := Stream_Element (Shift_Right (Value, 8) and 16#0FF#);
-               Rand (4 * I + 2) := Stream_Element (Shift_Right (Value, 16) and 16#0FF#);
-               Rand (4 * I + 3) := Stream_Element (Shift_Right (Value, 24) and 16#0FF#);
-            end;
-         end loop;
+         Random.Generate (Rand);
       end Generate_Id;
 
       --  ------------------------------
-      --  Initialize the random generator.
+      --  Initialize the random generator: reseed the secure generator with a
+      --  fresh ChaCha20 key and nonce.
       --  ------------------------------
       procedure Initialize is
       begin
-         Id_Random.Reset (Random);
+         Random.Reseed;
       end Initialize;
 
    end Session_Cache;
